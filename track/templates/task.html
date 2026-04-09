@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Task Manager</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+
+body{
+    font-family:'Poppins',sans-serif;
+    background: linear-gradient(135deg,#4b6cb7,#182848);
+    padding:30px;
+    color:white;
+}
+
+/* Navbar */
+.dashboard-navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:rgba(255,255,255,0.1);
+    padding:12px 25px;
+    border-radius:12px;
+    backdrop-filter: blur(8px);
+    margin-bottom:25px;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:22px;
+    font-weight:600;
+    color:white;
+    cursor:pointer;
+}
+
+.logo i{
+    font-size:24px;
+    color:white;
+}
+
+.logo:hover{
+    transform:translateY(-2px);
+    color:#f0f0ff;
+}
+
+.dashboard-btn{
+    background:#6a5acd;
+    color:white;
+    text-decoration:none;
+    padding:6px 12px;
+    border-radius:16px;
+    font-size:14px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    transition:0.3s;
+}
+
+.dashboard-btn:hover{
+    background:#3b82f6;
+    transform:translateY(-2px);
+    box-shadow:0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Page Header */
+h2{
+    font-size:28px;
+    font-weight:600;
+    color:white;
+}
+
+/* Form Card */
+.card{
+    background:rgba(255,255,255,0.1);
+    border-radius:14px;
+    padding:22px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.2);
+    transition:0.3s;
+    backdrop-filter: blur(8px);
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px rgba(0,0,0,0.25);
+}
+
+.card h3{
+    margin-bottom:15px;
+    color:white;
+    font-size:20px;
+}
+
+/* Inputs */
+.form-box input,
+.form-box select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:8px;
+    border:none;
+    background:rgba(255,255,255,0.2);
+    color:white;
+}
+
+.form-box input::placeholder{
+    color:#ddd;
+}
+
+.save-btn{
+    background:#6a5acd;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:500;
+    transition:all 0.3s ease;
+}
+
+.save-btn:hover{
+    background:#4b2aad;
+    transform:translateY(-2px);
+    box-shadow:0 5px 12px rgba(0,0,0,0.15);
+}
+
+/* Table */
+table{
+    width:100%;
+    margin-top:30px;
+    border-collapse:collapse;
+    background:rgba(255,255,255,0.1);
+    border-radius:12px;
+    overflow:hidden;
+    backdrop-filter: blur(6px);
+}
+
+th{
+    background:#6a5acd;
+    color:white;
+    padding:12px;
+    text-align:center;
+}
+
+td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.2);
+    color:white;
+}
+
+/* Row Hover */
+tr:hover{
+    background:rgba(255,255,255,0.2);
+    transition:0.2s;
+}
+
+/* Completed row */
+.completed-row{
+    text-decoration:line-through;
+    opacity:0.6;
+    background:rgba(255,255,255,0.1);
+}
+
+/* Status tags */
+.status-complete{
+    color:#22c55e;
+    font-weight:600;
+}
+
+.status-pending{
+    color:#ef4444;
+    font-weight:600;
+}
+
+/* Date colors (NO BOX OUTLINES) */
+.date-red{
+    background:#fecaca;
+    padding:5px 8px;
+    border-radius:6px;
+    border:none;
+}
+
+.date-yellow{
+    background:#fde68a;
+    padding:5px 8px;
+    border-radius:6px;
+    border:none;
+}
+
+.date-green{
+    background:#bbf7d0;
+    padding:5px 8px;
+    border-radius:6px;
+    border:none;
+}
+
+/* Buttons */
+.edit-icon, .delete-icon{
+    font-size:20px;
+    cursor:pointer;
+    color:white;
+    transition:0.3s;
+}
+
+.edit-icon:hover{
+    transform:scale(1.2);
+    color:#3b82f6;
+}
+
+.delete-icon:hover{
+    transform:scale(1.2);
+    color:#ef4444;
+}
+
+input[type="checkbox"]{
+    transform:scale(1.3);
+    cursor:pointer;
+}
+
+/* Edit input */
+.table-edit-input{
+    width:100%;
+    text-align:center;
+    border-radius:6px;
+    padding:4px;
+    background:rgba(255,255,255,0.2);
+    color:white;
+    border:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav class="dashboard-navbar">
+  <div class="logo">
+    <i class="fa-solid fa-user-graduate"></i>
+    <span>Tracker</span>
+  </div>
+  <a href="{% url 'dashboard' %}" class="dashboard-btn">
+    <i class="fa-solid fa-house"></i> Dashboard
+  </a>
+</nav>
+
+<h2>✅ Task Manager</h2>
+
+<div class="top-section">
+  <div class="card form-box">
+    <h3>➕ Add Task</h3>
+    <form method="POST">
+      {% csrf_token %}
+      <input type="text" name="title" placeholder="Task Name" required>
+      <select name="priority">
+        <option value="Low">Low Priority</option>
+        <option value="Medium">Medium Priority</option>
+        <option value="High">High Priority</option>
+      </select>
+      <input type="date" name="due_date">
+      <button class="save-btn">💾 Save</button>
+    </form>
+  </div>
+</div>
+
+<table class="assignment-table">
+<tr>
+  <th>✔</th>
+  <th>Task</th>
+  <th>Priority</th>
+  <th>Due Date</th>
+  <th>Status</th>
+  <th>Actions</th>
+</tr>
+
+{% for t in tasks %}
+<tr id="row-{{t.id}}" class="{% if t.completed %}completed-row{% endif %}">
+  <td>
+    <input type="checkbox" class="task-checkbox" data-id="{{t.id}}" {% if t.completed %}checked{% endif %}>
+  </td>
+  <td>{{t.title}}</td>
+  <td>{{t.priority}}</td>
+  <td>
+    <input type="date" value="{{t.due_date|date:'Y-m-d'}}"
+      class="{% if t.completed %}date-green{% elif t.due_date < today %}date-red{% elif t.due_date <= soon %}date-yellow{% else %}date-green{% endif %}">
+  </td>
+  <td>{% if t.completed %}<span class="status-complete">Completed</span>{% else %}<span class="status-pending">Pending</span>{% endif %}</td>
+  <td>
+    <button class="edit-icon" onclick="editRow(this,'{{t.id}}')">✏️</button>
+    <a href="{% url 'delete_task' t.id %}" class="delete-icon">❌</a>
+  </td>
+</tr>
+{% endfor %}
+</table>
+
+<script>
+/* Checkbox completion */
+document.querySelectorAll(".task-checkbox").forEach(cb=>{
+  cb.addEventListener("change",function(){
+    let id=this.dataset.id
+    fetch(`/complete_task/${id}/`)
+    .then(res=>res.json())
+    .then(data=>{
+      let row=document.getElementById("row-"+id)
+      if(data.completed){
+        row.classList.add("completed-row")
+        row.querySelector("td:nth-child(5)").innerHTML='<span class="status-complete">Completed</span>'
+      } else {
+        row.classList.remove("completed-row")
+        row.querySelector("td:nth-child(5)").innerHTML='<span class="status-pending">Pending</span>'
+      }
+    })
+  })
+})
+
+/* Edit & Save Row */
+function editRow(btn,id){
+  let row=btn.closest("tr")
+  let cells=row.querySelectorAll("td")
+  let title=cells[1].innerText
+  let priority=cells[2].innerText
+  let due=cells[3].querySelector("input").value
+
+  cells[1].innerHTML=`<input class="table-edit-input" id="title-${id}" value="${title}">`
+  cells[2].innerHTML=`<input class="table-edit-input" id="priority-${id}" value="${priority}">`
+  cells[3].innerHTML=`<input type="date" class="table-edit-input" id="due-${id}" value="${due}">`
+
+  btn.innerText="💾"
+  btn.onclick=function(){saveRow(id)}
+}
+
+function saveRow(id){
+  let title=document.getElementById(`title-${id}`).value
+  let priority=document.getElementById(`priority-${id}`).value
+  let due=document.getElementById(`due-${id}`).value
+
+  const form=document.createElement("form")
+  form.method="POST"
+  form.action="{% url 'task' %}"
+  form.innerHTML=`
+    {% csrf_token %}
+    <input type="hidden" name="update_id" value="${id}">
+    <input type="hidden" name="title" value="${title}">
+    <input type="hidden" name="priority" value="${priority}">
+    <input type="hidden" name="due_date" value="${due}">
+  `
+  document.body.appendChild(form)
+  form.submit()
+}
+</script>
+
+</body>
+</html>
